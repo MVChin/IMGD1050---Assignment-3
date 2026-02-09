@@ -1,0 +1,117 @@
+/*
+This animation responds to a basic 4-4 drumbeat where
+the bass is kicked on beats 1 and 3, the snare hits on beats 2 and 4 and the high-hat plays 8 half notes for the entire measure.  
+*/
+let beatcount = 1;
+let redvalue = 255;
+let bluevalue = 255;
+let greenvalue = 255;
+let delta = 0;
+let decreaseFlag = true;
+
+let drumbeat = [
+  {drum:1, xCoord:25, yCoord:25 ,linetype:3 },//snare
+  {drum:2, xCoord:30, yCoord:30,linetype:5 },//base
+  {drum:3, xCoord:10, yCoord:10,linetype:7},//tom 1
+  {drum:4, xCoord:-5, yCoord:-10,linetype: 9}//tom 2
+  //can add more elements as needed
+]
+
+function changeBackground(){
+  background(redvalue, bluevalue, greenvalue)  
+   if (redvalue <= 255 && redvalue >=0 && decreaseFlag){
+     //change the colour by decreasing the RGB values 
+     redvalue -= 20;
+     greenvalue -= 8;
+     bluevalue -= 5;
+    }else if (redvalue < 0){
+      //redvalue has decreased to less than zero so change the flag and reset
+      decreaseFlag = false;
+      redvalue = 0
+    } else if ( redvalue <= 255 && redvalue >=0 && !decreaseFlag){
+    //Start increasing the RGB values 
+      redvalue += 25
+      greenvalue += 8;
+      bluevalue += 5;
+      } else if (redvalue > 255){
+    
+      redvalue = 255;
+      decreaseFlag = true;
+      
+    }
+}
+
+function reset(){
+  //reset the line position and length
+  delta = 0;
+}
+
+function playDrums(){
+   //high hat
+  strokeWeight(1)
+  line(-delta * delta, -delta, delta + 20, delta +20)
+  
+    //have a line spiral in the background
+    //change the centre of rotation to make the line move
+
+  translate(width-delta,height-delta);
+  rotate(90 - delta);
+  //draw line of different lengths
+  line(0,0, width-delta,height-delta);
+  //change the colour of the line so it contrasts with the changing background
+  stroke(255-redvalue, 255-bluevalue, 255-greenvalue);
+  delta += 10;
+  
+ //snare 
+  if (beatcount == 1 || beatcount == 5){
+    drum = drumbeat[0]
+    rotate(90 + 1.5*delta) 
+    line(drum.xCoord,  drum.yCoord, drum.yCoord,     drum.xCoord + drum.yCoord )
+    text(beatcount,drum.yCoord,  drum.xCoord)
+    strokeWeight(drum.linetype);
+    
+  }
+  
+  //bass
+  if (beatcount == 3 || beatcount == 7){
+    drum = drumbeat[1]
+    stroke('purple')
+    strokeWeight(drum.linetype);
+    rotate(90 + 2*delta)    
+    line(drum.yCoord,  drum.xCoord, drum.xCoord + drum.yCoord, drum.yCoord)
+   text(beatcount,drum.yCoord,  drum.xCoord)
+  
+  }
+    
+  //check and reset the beatcount for the end of the measure
+  if (beatcount == 8){
+      beatcount = 1
+    } else{
+      beatcount += 1
+    };
+    
+  
+}
+
+function setup() {
+  createCanvas(500, 500);
+  strokeWeight(1);
+  frameRate(4);
+  angleMode(DEGREES);
+  colorMode(RGB,255)
+    background(redvalue, bluevalue, greenvalue)  
+}
+function draw() {
+  changeBackground()
+ playDrums()
+  if (delta > 500){
+    reset()
+   
+  } 
+//exit
+  if (mouseIsPressed == true ){
+    noLoop()
+  }
+  
+  
+}
